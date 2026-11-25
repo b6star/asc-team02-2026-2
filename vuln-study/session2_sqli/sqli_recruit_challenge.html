@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Injection 실습 문제 — ASC Recruit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1318;--bg2:#121921;--card:#17202A;--card2:#1C2733;--line:#2A3642;--ink:#E6EDF3;--muted:#8D9AA7;--amber:#FFB547;--amberdim:rgba(255,181,71,.14);--green:#3DDC97;--greendim:rgba(61,220,151,.13);--red:#FF6B6B;--reddim:rgba(255,107,107,.14);--blue:#6CB6FF;--sans:'IBM Plex Sans KR','Malgun Gothic',sans-serif;--mono:'IBM Plex Mono',Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#06090C;color:var(--ink);font-family:var(--sans)}button,input,textarea{font:inherit}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--bg)}
+.slide{position:absolute;inset:0;padding:96px 110px 92px;display:flex;flex-direction:column;gap:26px;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
+.slide::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(14,19,24,.55),rgba(14,19,24,.93) 60%);pointer-events:none}
+.slide>*{position:relative}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
+.slide.alt{background-color:var(--bg2)}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:600 21px var(--mono);color:var(--amber);letter-spacing:.06em;text-transform:uppercase}.eyebrow::before{content:'';width:34px;height:3px;background:var(--amber)}
+.title{margin:10px 0 0;font-size:58px;line-height:1.18;font-weight:700;letter-spacing:-.025em}
+.sub{font-size:26px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+.cover{justify-content:center;padding-left:150px}.cover h1{font:700 128px/1 var(--mono);letter-spacing:-.04em;margin:18px 0 26px;color:var(--ink)}.cover h1 span{color:var(--amber)}
+.cover p{font-size:33px;line-height:1.5;color:var(--muted);max-width:1250px;margin:0 0 34px}.cover .meta{font:500 21px var(--mono);color:var(--green)}
+.cover .prompt{font:500 26px var(--mono);color:var(--muted)}.cover .prompt b{color:var(--green);font-weight:600}
+.cursor{display:inline-block;width:16px;height:30px;background:var(--amber);vertical-align:-4px;margin-left:6px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.body{flex:1;min-height:0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}.thirds{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 32px;color:var(--ink);min-width:0;position:relative}
+.panel::after{content:'';position:absolute;left:-1px;top:-1px;width:44px;height:3px;background:var(--amber)}
+.panel h3{font-size:29px;font-weight:700;margin:0 0 16px}.panel p,.panel li{font-size:24px;line-height:1.55;margin:0 0 14px;color:#C9D3DD}.panel ul{padding-left:26px;margin:0}.panel b{color:var(--ink)}
+.concept-stack{display:grid;grid-template-rows:1fr 1fr;gap:22px;min-height:0}
+.callout{background:var(--amberdim);border:1px solid rgba(255,181,71,.45);border-radius:6px;padding:18px 26px;font-size:25px;line-height:1.5;color:var(--ink)}.callout::before{content:'> ';font:700 25px var(--mono);color:var(--amber)}
+.code{display:block;background:#0A0E12;border:1px solid var(--line);color:#D6DEE6;border-radius:6px;padding:18px 22px;font:20px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+.code b{color:var(--blue);font-weight:600}.code em{color:var(--amber);font-style:normal}.code s{color:#56636F;text-decoration:line-through}.code u{color:var(--green);text-decoration:none}
+.badge{display:inline-block;border:1px solid var(--green);color:var(--green);padding:6px 14px;border-radius:4px;font:600 19px var(--mono)}
+:not(pre)>code{font-family:var(--mono);font-size:.9em;background:#0A0E12;border:1px solid var(--line);color:var(--amber);padding:0 7px;border-radius:4px}
+.foot{position:absolute;top:34px;left:110px;right:110px;display:flex;justify-content:space-between;color:var(--muted);font:500 18px var(--mono);z-index:5;letter-spacing:.04em}
+.progress{position:absolute;top:0;left:0;height:4px;background:var(--amber);transition:width .3s;z-index:5}
+.controls{position:fixed;left:20px;bottom:15px;z-index:20;display:flex;gap:6px}.controls button{border:1px solid #33404D;background:#0E1318;color:var(--muted);border-radius:4px;padding:7px 13px;font:500 15px var(--mono);cursor:pointer}.controls button:hover{color:var(--amber);border-color:var(--amber)}.controls button:disabled{opacity:.3;cursor:not-allowed}
+/* lab browser (light website inside dark deck) */
+.labwrap{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lab{background:#F7F8FA;color:#1B2430;border-radius:8px;overflow:hidden;border:1px solid #33404D}
+.chrome{height:48px;background:#1C2733;display:flex;align-items:center;gap:11px;padding:0 16px;border-bottom:1px solid #33404D}.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#3A4756}
+.address{flex:1;margin-left:10px;border:1px solid #33404D;border-radius:4px;background:#0E1318;padding:6px 12px;color:var(--green);font:16px var(--mono);min-width:0}
+.site{padding:20px 28px;min-height:300px}
+.sitebrand{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:700;color:#14315C;border-bottom:2px solid #14315C;padding-bottom:9px;margin-bottom:16px}.sitebrand small{font:600 14px var(--mono);color:#7A8694}
+.site h3{font-size:24px;margin:0 0 12px;color:#1B2430}.site p{font-size:18px;line-height:1.45;margin:0 0 12px;color:#5A6674}
+.loginform{display:flex;gap:14px;align-items:end;flex-wrap:wrap}.loginform label{display:flex;flex-direction:column;gap:6px;font:600 16px var(--sans);color:#5A6674}
+.loginform input{border:1px solid #C9D1DA;border-radius:4px;padding:9px 12px;font:18px var(--mono);color:#1B2430;width:270px;background:#fff}
+.action{border:0;background:#14315C;color:#fff;border-radius:4px;padding:10px 18px;font:600 17px var(--sans);cursor:pointer}.action:hover{background:#1E4C8F}
+.action.secondary{background:#E3E9F1;color:#14315C}.action.ghost{background:#EDF0F4;color:#4A5664;font:500 15px var(--mono);padding:7px 12px}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.quick span{font:600 14px var(--mono);color:#7A8694;align-self:center;margin-right:2px}
+.status{margin-top:14px;border-radius:4px;padding:9px 14px;background:#DDF5EA;color:#0E7A4E;font-size:18px;font-weight:600;min-height:44px;visibility:hidden}.status.show{visibility:visible}.status.error{background:#FCE4E4;color:#C62F2F}
+.dash table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px;color:#1B2430}.dash th{text-align:left;color:#7A8694;font-weight:600;border-bottom:2px solid #D5DCE4;padding:6px 8px}.dash td{padding:7px 8px;border-bottom:1px solid #E3E8EE}
+.flagbox{margin-top:14px;background:#0E1318;color:var(--green);border-radius:4px;padding:11px 15px;font:600 18px var(--mono)}
+.noperm{background:#E3E9F1;border-radius:4px;padding:13px 15px;font-size:18px;color:#14315C;font-weight:600;margin-top:6px}
+.trace{display:grid;grid-template-columns:1fr 1fr;gap:12px}.trace .wide{grid-column:1/-1}
+.trace h4{font:600 15px var(--mono);color:var(--muted);margin:0 0 5px;letter-spacing:.05em}.trace h4::before{content:'// ';color:var(--amber)}
+.trace pre{margin:0;min-height:70px;background:#0A0E12;border:1px solid var(--line);color:#D6DEE6;border-radius:6px;padding:11px 15px;font:15.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+.trace pre em{color:#0E1318;font-style:normal;background:var(--amber);border-radius:2px;padding:0 1px}.trace pre s{color:#56636F}
+.aside{display:flex;flex-direction:column;gap:16px}.aside .panel{padding:20px 25px}.aside .panel h3{font-size:24px;margin-bottom:8px}.aside .panel p{font-size:21px;margin:0}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(380px,.62fr);gap:28px}
+.table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:24px}.table th{text-align:left;background:#0A0E12;color:var(--amber);font:600 19px var(--mono);letter-spacing:.04em;padding:16px 22px;border-bottom:1px solid var(--line)}.table td{padding:18px 22px;border-bottom:1px solid var(--line);line-height:1.45;vertical-align:middle;color:#C9D3DD}.table tr:last-child td{border:0}.table td b{color:var(--ink)}
+.sym{font:700 52px var(--mono);color:var(--amber);margin:0 0 8px}
+.defense-notes{margin:10px 0 0;padding-left:24px;color:var(--muted)}.panel .defense-notes li{font-size:19px;line-height:1.45;margin:0 0 8px;color:var(--muted)}.defense-notes b{color:#C9D3DD}
+[hidden]{display:none!important}
+</style></head><body><main class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover"><div class="eyebrow">취약점 학습 2차 · 실습 문제</div><div class="prompt"><b>sqlite&gt;</b> SELECT * FROM users WHERE username = 'admin'--' AND password = '?'<span class="cursor"></span></div><h1>ASC <span>Recruit</span></h1><p>지원자 계정만 가지고 운영진 페이지에 들어가 FLAG를 찾는 SQL Injection 문제</p><div class="meta">난이도 · 입문 &nbsp;|&nbsp; 개념은 SQL Injection 개념 PPT 참고</div></section>
+
+<!-- 4 -->
+<section class="slide alt"><header><div class="eyebrow">01 · 문제</div><h2 class="title">ASC Recruit 운영진 페이지</h2><p class="sub">신입 지원서를 관리하는 운영진 전용 로그인 페이지. 지원자 계정만 받은 상태에서 운영진 화면을 열어야 한다.</p></header>
+<div class="body cols"><div class="panel"><h3>주어진 정보</h3><div class="code">URL       http://127.0.0.1:18081/login
+지원자 계정  <b>guest</b> / <b>guest</b>
+운영진 아이디 <b>admin</b> (모집 공고 문의처)
+DB        SQLite</div><p style="margin-top:18px">guest로 로그인하면 "운영진 메뉴 권한 없음" 화면만 보인다. admin의 비밀번호는 모른다.</p></div>
+<div class="panel"><h3>해결 조건</h3><p><b>admin</b> 계정으로 로그인해 운영진 대시보드의 <b>FLAG</b>를 확인한다.</p><p>단서는 로그인 폼 하나. 서버가 입력을 어떻게 쿼리로 만드는지부터 알아내야 한다.</p><p style="margin-top:22px"><span class="badge">난이도 · 입문</span></p></div></div>
+<div class="callout">이후 화면은 발표용 재현. 서버 없이 브라우저 안에서 동작하며, 입력한 값으로 SQL 문장을 실제로 조립해 판정한다.</div></section>
+
+<!-- 5 -->
+<section class="slide alt"><header><div class="eyebrow">02 · 실습</div><h2 class="title">따옴표로 찔러 보고, 주석으로 우회</h2><p class="sub">입력이 쿼리 어디에 들어가는지는 오른쪽 아래 "서버가 만든 SQL"에서 확인한다.</p></header>
+<div class="body labgrid"><div class="labwrap" id="sim-vuln"></div>
+<div class="aside"><div class="panel"><h3>1. 정상 로그인</h3><p><code>guest / guest</code>로 로그인. 지원자 계정이라 운영진 메뉴가 막혀 있다.</p></div>
+<div class="panel"><h3>2. 따옴표 하나</h3><p>아이디에 <code>'</code>만 넣어 로그인. 500 에러에 쿼리 구조가 드러난다.</p></div>
+<div class="panel"><h3>3. 주석으로 우회</h3><p>아이디에 <code>admin'--</code>, 비밀번호는 아무 값. 비밀번호 조건이 주석이 된다.</p></div>
+<div class="panel"><h3>다른 풀이</h3><p><code>' OR 1=1--</code>도 된다. 모든 행이 조회되고 첫 번째 행인 admin으로 로그인된다.</p></div></div></div></section>
+
+<!-- 6 -->
+<section class="slide"><header><div class="eyebrow">03 · 원리</div><h2 class="title">DB가 실제로 읽은 문장</h2><p class="sub">같은 로그인 폼, 같은 쿼리 템플릿. 입력만 달라졌다.</p></header>
+<div class="body"><table class="table"><thead><tr><th style="width:22%">입력 (아이디)</th><th>서버가 만든 SQL</th><th style="width:26%">결과</th></tr></thead><tbody>
+<tr><td><code>guest</code></td><td><span class="code" style="font-size:19px">... WHERE username = '<em>guest</em>' AND password = '<em>guest</em>'</span></td><td>guest 행 1개 → 지원자 화면</td></tr>
+<tr><td><code>'</code></td><td><span class="code" style="font-size:19px">... WHERE username = '<em>'</em>' AND password = '<em>x</em>'</span></td><td>따옴표 짝이 안 맞아 문법 에러. <b>쿼리 구조가 노출됨</b></td></tr>
+<tr><td><code>admin'--</code></td><td><span class="code" style="font-size:19px">... WHERE username = '<em>admin'--</em><s>' AND password = 'x'</s></span></td><td>비밀번호 조건이 주석 → <b>admin으로 로그인</b></td></tr>
+<tr><td><code>' OR 1=1--</code></td><td><span class="code" style="font-size:19px">... WHERE username = '<em>' OR 1=1--</em><s>' AND password = 'x'</s></span></td><td>모든 행 조회 → 첫 행(admin)으로 로그인</td></tr>
+</tbody></table></div>
+<div class="callout">서버는 "아이디와 비밀번호가 모두 맞는 행이 있는가"를 물었다고 생각했지만, DB는 <b>"아이디가 admin인 행이 있는가"</b>만 확인했다.</div></section>
+
+<!-- 7 -->
+<section class="slide alt"><header><div class="eyebrow">04 · 방어</div><h2 class="title">Prepared Statement로 고친 서버</h2><p class="sub">같은 입력을 넣어 보자. 이번에는 입력이 끝까지 "값"으로만 쓰인다.</p></header>
+<div class="body labgrid"><div class="labwrap" id="sim-safe"></div>
+<div class="aside"><div class="panel"><h3>바뀐 코드 한 줄</h3><div class="code" style="font-size:18px"><s># 취약: 입력을 이어 붙임
+cur.execute(q + u + "...")</s>
+
+<u># 안전: ? 자리에 값으로 바인딩</u>
+cur.execute(
+  "SELECT * FROM users "
+  "WHERE username = ? "
+  "AND password = ?",
+  (u, p))</div></div>
+<div class="panel"><h3>무엇이 달라졌나</h3><p>SQL 문장은 고정되고 입력은 <code>?</code> 자리에 값으로만 들어간다. <code>admin'--</code>는 "아이디가 글자 그대로 admin'--인 사용자"를 찾는 값이 된다.</p></div>
+<div class="callout" style="font-size:21px">에러 메시지도 그대로 보여 주지 않는다. 실습의 2단계는 상세 에러 덕분에 쉬웠다.</div></div></div></section>
+
+<!-- 8 -->
+<section class="slide"><header><div class="eyebrow">05 · 풀이 요약</div><h2 class="title">단서 · 우회 · 패치</h2></header>
+<div class="body thirds"><div class="panel"><span class="badge">단서</span><h3 style="margin-top:16px">따옴표 하나로 구조 파악</h3><p>아이디에 <code>'</code>를 넣자 500 에러와 함께 쿼리 전체가 응답에 드러났다.</p><div class="code">... WHERE username = '<em>'</em>'
+AND password = '...'</div></div>
+<div class="panel"><span class="badge">우회</span><h3 style="margin-top:16px">비밀번호 조건 지우기</h3><p><code>admin'--</code>로 아이디 문자열을 닫고 나머지를 주석 처리했다. <code>' OR 1=1--</code>도 같은 결과.</p><div class="code">username = '<em>admin'</em><s>--' ...</s></div></div>
+<div class="panel"><span class="badge">패치</span><h3 style="margin-top:16px">파라미터 바인딩</h3><p>Prepared Statement로 바꾸자 같은 입력이 글자 그대로의 아이디로 비교되어 로그인이 실패했다. 상세 에러 노출도 함께 막는다.</p></div></div>
+<div class="callout">FLAG 형식 <code>ASC{...}</code> · 풀이를 보기 전에 직접 먼저 시도해 보세요.</div></section>
+
+<div class="foot"><span id="section">ASC · SQLi CHALLENGE</span><span id="count"></span></div><div class="progress" id="progress"></div></main>
+<div class="controls"><button id="prev">[←] 이전</button><button id="full">[F] 전체화면</button><button id="next">다음 [→]</button></div>
+
+<script id="engine">
+/* ---- tiny SQLite-like WHERE evaluator (presentation only) ---- */
+const USERS=[
+  {id:1,username:'admin',password:'R3cru1t!2027#asc',role:'admin'},
+  {id:2,username:'guest',password:'guest',role:'applicant'}
+];
+const COLUMNS=['id','username','password','role'];
+function sqlErr(msg){const e=new Error(msg);e.sql=true;return e}
+function tokenize(s){
+  const t=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(s.startsWith('--',i))break;
+    if(s.startsWith('/*',i)){const j=s.indexOf('*/',i+2);if(j<0)throw sqlErr('unrecognized token: "'+s.slice(i)+'"');i=j+2;continue}
+    if(c==="'"){let v='';const start=i;i++;
+      for(;;){if(i>=s.length)throw sqlErr('unrecognized token: "'+s.slice(start)+'"');
+        if(s[i]==="'"){if(s[i+1]==="'"){v+="'";i+=2;continue}i++;break}v+=s[i++]}
+      t.push({k:'str',v});continue}
+    if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;t.push({k:'num',v:Number(s.slice(i,j)),raw:s.slice(i,j)});i=j;continue}
+    if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9_]/.test(s[j]))j++;const w=s.slice(i,j),u=w.toUpperCase();
+      t.push(['AND','OR','NOT'].includes(u)?{k:u,raw:w}:{k:'id',v:w.toLowerCase(),raw:w});i=j;continue}
+    const two=s.slice(i,i+2);
+    if(['!=','<>','<=','>=','=='].includes(two)){t.push({k:'op',v:two==='<>'?'!=':two==='=='?'=':two,raw:two});i+=2;continue}
+    if('=<>'.includes(c)){t.push({k:'op',v:c,raw:c});i++;continue}
+    if(c==='('||c===')'){t.push({k:c,raw:c});i++;continue}
+    throw sqlErr('near "'+c+'": syntax error');
+  }
+  return t;
+}
+function parseWhere(src){
+  const t=tokenize(src);let p=0;
+  const peek=()=>t[p],next=()=>t[p++];
+  const fail=()=>{const k=peek();throw sqlErr(k?'near "'+(k.raw??(k.k==='str'?"'"+k.v+"'":k.v))+'": syntax error':'incomplete input')};
+  function primary(){const k=peek();if(!k)fail();
+    if(k.k==='str'||k.k==='num'){next();return{t:'lit',v:k.v}}
+    if(k.k==='id'){next();if(!COLUMNS.includes(k.v))throw sqlErr('no such column: '+k.raw);return{t:'col',v:k.v}}
+    if(k.k==='('){next();const e=or();if(!peek()||peek().k!==')')fail();next();return e}
+    fail()}
+  function cmp(){const a=primary();if(peek()&&peek().k==='op'){const op=next().v;return{t:'cmp',op,a,b:primary()}}return a}
+  function not(){if(peek()&&peek().k==='NOT'){next();return{t:'not',a:not()}}return cmp()}
+  function and(){let l=not();while(peek()&&peek().k==='AND'){next();l={t:'and',a:l,b:not()}}return l}
+  function or(){let l=and();while(peek()&&peek().k==='OR'){next();l={t:'or',a:l,b:and()}}return l}
+  const ast=or();if(p<t.length)fail();return ast;
+}
+function truthy(v){return typeof v==='number'?v!==0:(Number(v)||0)!==0}
+function evalNode(n,row){
+  switch(n.t){
+    case 'lit':return n.v;
+    case 'col':return row[n.v];
+    case 'not':return truthy(evalNode(n.a,row))?0:1;
+    case 'and':return truthy(evalNode(n.a,row))&&truthy(evalNode(n.b,row))?1:0;
+    case 'or':return truthy(evalNode(n.a,row))||truthy(evalNode(n.b,row))?1:0;
+    case 'cmp':{const a=evalNode(n.a,row),b=evalNode(n.b,row);
+      const num=typeof a==='number'&&typeof b==='number';
+      const x=num?a:String(a),y=num?b:String(b);
+      return({'=':x===y,'!=':x!==y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y})[n.op]?1:0}
+  }
+}
+function vulnerableLogin(u,pw){
+  const where="username = '"+u+"' AND password = '"+pw+"'";
+  const sql="SELECT * FROM users WHERE "+where;
+  try{const ast=parseWhere(where);return{sql,rows:USERS.filter(r=>truthy(evalNode(ast,r)))}}
+  catch(e){if(e.sql)return{sql,error:e.message};throw e}
+}
+function safeLogin(u,pw){
+  return{sql:'SELECT * FROM users WHERE username = ? AND password = ?',params:[u,pw],rows:USERS.filter(r=>r.username===u&&r.password===pw)};
+}
+</script>
+
+<script>
+const $=id=>document.getElementById(id),slides=[...document.querySelectorAll('.slide')],stage=$('stage');let cur=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FLAG='ASC{qu0t3_cl0s3d_p4ssw0rd_c0mm3nt3d}';
+function fit(){stage.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'}
+function show(n){cur=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===cur));stage.classList.toggle('on-alt',slides[cur].classList.contains('alt'));$('count').textContent=String(cur+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');$('progress').style.width=((cur+1)/slides.length*100)+'%';$('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;history.replaceState(null,'','#'+(cur+1))}
+
+/* highlight user input inside the vulnerable query; grey out the part after a -- comment */
+function vulnSqlHtml(u,pw){
+  const a="SELECT * FROM users WHERE username = '",b="' AND password = '",c="'";
+  const parts=[[a,0],[u,1],[b,0],[pw,1],[c,0]];
+  const full=parts.map(x=>x[0]).join('');
+  const cut=commentStart(full);let out='',pos=0;
+  for(const [text,isInput] of parts){
+    for(const ch of text){
+      const piece=esc(ch),dead=cut>=0&&pos>=cut;
+      out+=dead?'<s>'+piece+'</s>':isInput?'<em>'+piece+'</em>':piece;pos++;
+    }
+  }
+  return out.replace(/<\/em><em>/g,'').replace(/<\/s><s>/g,'');
+}
+function commentStart(s){let inStr=false;for(let i=0;i<s.length;i++){const c=s[i];if(inStr){if(c==="'"){if(s[i+1]==="'"){i++;continue}inStr=false}continue}if(c==="'"){inStr=true;continue}if(c==='-'&&s[i+1]==='-')return i}return -1}
+
+function simHTML(p,patched){
+  return `<div class="lab"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><input class="address" id="${p}-url" value="http://127.0.0.1:18081/login" readonly></div>
+<div class="site"><div class="sitebrand">ASC RECRUIT · 운영진 페이지<small>${patched?'patched':'v1.0'}</small></div>
+<div id="${p}-loginview"><h3>운영진 로그인</h3><div class="loginform"><label>아이디<input id="${p}-u" value="" autocomplete="off" spellcheck="false"></label><label>비밀번호<input id="${p}-p" type="text" value="" autocomplete="off" spellcheck="false"></label><button class="action" id="${p}-go">로그인</button></div>
+<div class="quick"><span>빠른 입력</span><button class="action ghost" data-fill="guest|guest">guest / guest</button><button class="action ghost" data-fill="'|x">'</button><button class="action ghost" data-fill="admin'--|x">admin'--</button><button class="action ghost" data-fill="' OR 1=1--|x">' OR 1=1--</button></div>
+<div class="status" id="${p}-status"></div></div>
+<div id="${p}-dash" class="dash" hidden><h3 id="${p}-hello"></h3><div id="${p}-dashbody"></div><div style="margin-top:14px"><button class="action secondary" id="${p}-logout">로그아웃</button></div></div></div></div>
+<div class="trace"><div class="wide"><h4>${patched?'서버가 실행한 SQL (파라미터 바인딩)':'서버가 만든 SQL'}</h4><pre id="${p}-sql">로그인을 누르면 표시</pre></div><div><h4>HTTP 요청</h4><pre id="${p}-req">GET /login HTTP/1.1</pre></div><div><h4>응답</h4><pre id="${p}-res">200 OK
+운영진 로그인</pre></div></div>`;
+}
+function setupSim(p,patched){
+  const root=$('sim-'+p);root.innerHTML=simHTML(p,patched);
+  const st=(m,err)=>{const e=$(p+'-status');e.textContent=m;e.className='status show'+(err?' error':'')};
+  root.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const [u,pw]=b.dataset.fill.split('|');$(p+'-u').value=u;$(p+'-p').value=pw;$(p+'-status').className='status';$(p+'-u').focus()});
+  function login(){
+    const u=$(p+'-u').value,pw=$(p+'-p').value;
+    $(p+'-req').textContent='POST /login HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\nusername='+encodeURIComponent(u)+'&password='+encodeURIComponent(pw);
+    const r=patched?safeLogin(u,pw):vulnerableLogin(u,pw);
+    $(p+'-sql').innerHTML=patched?esc(r.sql)+'\nparams = [<em>'+esc(JSON.stringify(u))+'</em>, <em>'+esc(JSON.stringify(pw))+'</em>]':vulnSqlHtml(u,pw);
+    if(r.error){
+      $(p+'-res').textContent='500 Internal Server Error\n\nsqlite3.OperationalError: '+r.error+'\nquery: '+r.sql;
+      st('서버 에러 · 응답에 SQL 에러와 쿼리가 그대로 노출됨',true);return}
+    if(!r.rows.length){
+      $(p+'-res').textContent='200 OK\n\n'+(patched?'로그인 실패 (0 rows)':'아이디 또는 비밀번호가 올바르지 않습니다. (0 rows)');
+      st(patched&&/['-]/.test(u)?'로그인 실패 · 입력이 글자 그대로 아이디 값으로 비교됨':'로그인 실패 · 일치하는 행 없음',true);return}
+    const user=r.rows[0];
+    $(p+'-res').textContent='302 Found\nLocation: /dashboard\nSet-Cookie: session='+user.username+'-session\n\n('+r.rows.length+' row'+(r.rows.length>1?'s':'')+' · 첫 행: '+user.username+')';
+    $(p+'-url').value='http://127.0.0.1:18081/dashboard';
+    $(p+'-loginview').hidden=true;$(p+'-dash').hidden=false;
+    $(p+'-hello').textContent=user.username+' 님, 환영합니다';
+    $(p+'-dashbody').innerHTML=user.role==='admin'
+      ?'<table><thead><tr><th>지원번호</th><th>이름</th><th>학과</th><th>상태</th></tr></thead><tbody><tr><td>2027-001</td><td>김*수</td><td>컴퓨터학부</td><td>서류 검토</td></tr><tr><td>2027-002</td><td>이*진</td><td>소프트웨어학부</td><td>면접 예정</td></tr></tbody></table><div class="flagbox">FLAG = '+FLAG+'</div>'
+      :'<div class="noperm">지원자 계정입니다. 운영진 메뉴 권한이 없습니다.</div><p style="margin-top:12px">내 지원서 · 2027-014 · 제출 완료</p>';
+  }
+  $(p+'-go').onclick=login;
+  [p+'-u',p+'-p'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login()}}));
+  $(p+'-logout').onclick=()=>{$(p+'-dash').hidden=true;$(p+'-loginview').hidden=false;$(p+'-url').value='http://127.0.0.1:18081/login';$(p+'-status').className='status';$(p+'-req').textContent='GET /logout HTTP/1.1';$(p+'-res').textContent='302 Found\nLocation: /login'};
+}
+setupSim('vuln',false);setupSim('safe',true);
+
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1),10)||1)-1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button'))return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+</script></body></html>

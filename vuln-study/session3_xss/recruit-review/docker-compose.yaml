@@ -1,0 +1,52 @@
+services:
+  app:
+    build: ./app
+    environment:
+      FLAG: ASC{0n3rr0r_r34d5_th3_4dm1n_c00k13}
+      SECRET_KEY: local-development-secret
+      ADMIN_BOT_TOKEN: local-admin-bot-token
+      BOT_URL: http://bot:3000
+      REVIEW_BASE: http://gateway:8080
+      DATABASE_PATH: /data/recruit.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  receiver:
+    build: ./receiver
+    # 공격자 수신 서버. 같은 네트워크에서 attacker.local 로 접근됩니다.
+    networks:
+      default:
+        aliases:
+          - attacker.local
+    ports:
+      - "18083:80"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  bot:
+    build: ./bot
+    environment:
+      APP_BASE: http://gateway:8080
+      ALLOWED_ORIGIN: http://gateway:8080
+      ADMIN_BOT_TOKEN: local-admin-bot-token
+    depends_on:
+      app:
+        condition: service_healthy
+      receiver:
+        condition: service_healthy
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "18082:8080"
+    depends_on:
+      app:
+        condition: service_healthy

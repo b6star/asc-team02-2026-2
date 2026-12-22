@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>지원서 검토 #{{ reference }} | ASC Recruit 운영</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=1) }}">
+</head>
+<body class="review-body">
+  <header class="review-top">
+    <strong>ASC RECRUIT · 운영진 검토 화면</strong>
+    <span>GET /admin/review/{{ reference }}</span>
+  </header>
+  <main class="review-main">
+    <p class="review-eyebrow">APPLICATION REVIEW</p>
+    <!-- 취약점: name/intro 는 weak_filter 만 거친 뒤 그대로 출력됩니다. -->
+    <h1>지원서 #{{ reference }} · {{ name|safe }}</h1>
+    <p class="muted">접수 {{ created_at }}</p>
+    <section class="review-card">
+      <h2>자기소개</h2>
+      <div class="intro">{{ intro|safe }}</div>
+    </section>
+  </main>
+</body>
+</html>

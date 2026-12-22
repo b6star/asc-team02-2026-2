@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="3">
+  <title>attacker.local · 수신 로그</title>
+  <style>
+    :root{color-scheme:dark;font-family:"JetBrains Mono",Consolas,monospace;background:#0e1318;color:#e6edf3}
+    *{box-sizing:border-box}body{margin:0;padding:28px max(5vw,24px)}
+    header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #2a3642;padding-bottom:14px;margin-bottom:20px}
+    h1{font-size:1.3rem;margin:0;color:#3ddc97}header small{color:#8d9aa7}
+    .empty{color:#8d9aa7;padding:40px 0}
+    .entry{border:1px solid #2a3642;border-radius:8px;padding:14px 16px;margin-bottom:14px;background:#17202a}
+    .meta{color:#8d9aa7;font-size:.82rem;margin-bottom:8px;display:flex;gap:16px;flex-wrap:wrap}
+    .path{color:#6cb6ff;overflow-wrap:anywhere}
+    .q{margin-top:8px;border-top:1px solid #222c37;padding-top:8px}
+    .q b{color:#ffb547}.q span{color:#e6edf3;overflow-wrap:anywhere}
+    .flag{color:#3ddc97;font-weight:700}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>attacker.local · 수신 로그</h1>
+    <small>3초마다 자동 새로고침 · 최근 요청이 위에 표시됩니다</small>
+  </header>
+  {% if not captured %}
+    <p class="empty">아직 수신된 요청이 없습니다. 지원서를 제출하고 운영진 봇이 열기를 기다리세요.</p>
+  {% endif %}
+  {% for item in captured %}
+    <div class="entry">
+      <div class="meta"><span>[{{ item['time'] }}]</span><span>{{ item['ip'] }}</span><span>{{ item['method'] }}</span></div>
+      <div class="path">{{ item['path'] }}</div>
+      {% if item['query'] %}
+        <div class="q">
+          {% for key, value in item['query'].items() %}
+            <div><b>{{ key }}</b> = <span class="{{ 'flag' if value and 'ASC{' in value else '' }}">{{ value }}</span></div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</body>
+</html>

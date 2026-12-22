@@ -1,0 +1,45 @@
+:root{color-scheme:light;--ink:#171b2c;--muted:#5a6476;--line:#e4e8ef;--brand:#5326db;--brand-ink:#14315c;--paper:#f4f5fa;--accent:#7f52ff}
+*{box-sizing:border-box}body{margin:0;font-family:Pretendard,"Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:var(--brand);text-decoration:none}
+.topbar{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,calc((100vw - 1320px)/2))}
+.brand{font-size:1.2rem;font-weight:850;letter-spacing:-.04em;color:var(--ink)}.brand-mark{color:var(--accent)}
+.top-links{display:flex;gap:24px;align-items:center;color:var(--muted);font-size:.95rem}
+.top-links form{margin:0}.link-button{border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;padding:0}
+.layout{width:min(1320px,92vw);margin:40px auto;display:grid;grid-template-columns:200px minmax(0,1fr) 180px;gap:40px}
+.login-layout{grid-template-columns:1fr;place-items:center;min-height:60vh}
+.sidebar,.toc{color:#8b93a2;line-height:2.2;font-size:.92rem}.sidebar strong,.toc strong{color:#202638;display:block;margin-bottom:12px}
+.sidebar a{display:block;color:#8b93a2}.toc p{margin:0 0 14px}.toc b{color:#202638}
+.article{min-width:0}
+.breadcrumbs{color:#9aa2b2;font-size:.9rem;margin-bottom:18px}.breadcrumbs span{margin:0 6px}
+.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.09em;font-size:.8rem;margin:0}
+h1{font-size:clamp(1.9rem,4vw,2.6rem);letter-spacing:-.045em;margin:8px 0 12px}
+.lead{color:var(--muted);line-height:1.7;font-size:1.05rem}
+.muted{color:var(--muted)}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#ece6ff;color:var(--brand);padding:1px 7px;border-radius:5px;font-size:.9em}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 30px;box-shadow:0 18px 45px -38px rgba(43,26,115,.4)}
+.dashboard-list{display:grid;gap:22px;margin-top:24px}
+.content-section h2{font-size:1.4rem;margin:0 0 12px;letter-spacing:-.02em}
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:14px}
+.stack label{display:flex;flex-direction:column;gap:7px;font-weight:650;color:#3c4354}
+.stack input,.stack textarea{border:1px solid #cfd4e0;border-radius:9px;padding:11px 13px;font:15px "JetBrains Mono",Consolas,monospace;color:var(--ink);background:#fff;resize:vertical}
+.stack input:focus,.stack textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.primary{align-self:flex-start;border:0;background:var(--brand);color:#fff;border-radius:9px;padding:11px 22px;font-weight:750;cursor:pointer}
+.primary:hover{background:#6c3cef}
+.login-card{width:min(440px,92vw)}
+.ticket{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border:1px solid #e5e9f0;border-radius:11px;background:#fafbfc;margin-top:10px;color:var(--ink)}
+.ticket span{font:600 .9rem "JetBrains Mono",monospace;color:var(--muted)}.ticket small{color:#8b93a2}
+.result-message{margin:18px 0;padding:16px 18px;border-radius:11px;background:#f7f8fa;border:1px solid #e9ecf1;color:#374056;line-height:1.6}
+.result-message.success{background:#ddf3e8;border-color:#bfe8d3;color:#0f7a4d}
+.result-message.error{background:#fbe3e7;border-color:#f3c7cf;color:#c62f48}
+.result-links{margin-top:8px}
+.error{color:#c62f48}
+/* --- 운영진 검토 화면 --- */
+.review-body{background:#fff}
+.review-top{height:52px;background:#1e1a33;color:#cfc7e7;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:600 .9rem "JetBrains Mono",monospace}
+.review-top span{color:#8f84ad}
+.review-main{width:min(900px,92vw);margin:34px auto}
+.review-eyebrow{color:var(--accent);font-weight:800;letter-spacing:.1em;font-size:.78rem;margin:0}
+.review-card{border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-top:18px;background:#fbfbfd}
+.review-card h2{font-size:1.1rem;margin:0 0 12px;color:var(--brand-ink)}
+.intro{border-left:3px solid #cfd4e0;padding:6px 14px;color:#3a4756;white-space:pre-wrap;line-height:1.6}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar,.toc{display:none}}

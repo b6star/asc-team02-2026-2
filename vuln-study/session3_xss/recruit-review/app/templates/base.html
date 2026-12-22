@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ASC Recruit{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=1) }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/apply">◉ ASC RECRUIT<span class="brand-mark">.</span></a>
+    <nav class="top-links">
+      <a href="/apply">지원서 작성</a>
+      <a href="/apply#list">내 지원서</a>
+      {% if session.get('user_id') %}<form action="/logout" method="post"><button class="link-button">로그아웃</button></form>{% endif %}
+    </nav>
+  </header>
+  <main class="layout {% if request.endpoint == 'login' %}login-layout{% endif %}">
+    {% if request.endpoint != 'login' %}<aside class="sidebar"><strong>2027 신입 공개채용</strong><a href="/apply">지원 안내</a><a href="/apply">지원서 작성</a><a href="/apply#list">내 지원서</a></aside>{% endif %}
+    <article class="article">{% block content %}{% endblock %}</article>
+    {% if request.endpoint != 'login' %}<aside class="toc"><strong>지원 계정</strong><p>로그인 계정<br><b>{{ user['username'] if user else '-' }}</b></p><p>제출한 지원서<br><b>{{ applications|length if applications is defined else 0 }}건</b></p></aside>{% endif %}
+  </main>
+</body>
+</html>

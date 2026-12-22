@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}지원자 로그인 | ASC Recruit{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <p class="breadcrumbs">ASC Recruit <span>›</span> 지원자 로그인</p>
+  <p class="eyebrow">APPLICANT ACCOUNT</p>
+  <h1>지원자 로그인</h1>
+  <p class="muted">실습 계정: <code>guest / guest</code></p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <label>아이디<input name="username" value="guest" required></label>
+    <label>비밀번호<input name="password" type="password" value="guest" required></label>
+    <button class="primary" type="submit">로그인</button>
+  </form>
+</section>
+{% endblock %}
